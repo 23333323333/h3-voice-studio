@@ -14,15 +14,24 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Restore correct server pack
+      - name: Fix server pack (curl or parts)
         run: |
-          curl -fsSL "https://mailto-informal-rapids-pure.trycloudflare.com/server.mjs.gz.b64" -o studio/_pack/server.mjs.gz.b64
-          python3 -c "import hashlib;c=open('studio/_pack/server.mjs.gz.b64','rb').read();print(len(c),hashlib.sha256(c).hexdigest());assert hashlib.sha256(c).hexdigest()=='728ec057bc2b03ddb164dc5d487fa0631799979bedaf271f03e2b4e85c92bb6e'"
+          set -e
+          EXPECT=728ec057bc2b03ddb164dc5d487fa0631799979bedaf271f03e2b4e85c92bb6e
+          if curl -fsSL --max-time 60 "https://mailto-informal-rapids-pure.trycloudflare.com/server.mjs.gz.b64" -o studio/_pack/server.mjs.gz.b64; then
+            echo "fetched via tunnel"
+          elif [ -d studio/_pack/server.mjs.gz.b64.parts ]; then
+            cat studio/_pack/server.mjs.gz.b64.parts/p?? > studio/_pack/server.mjs.gz.b64
+            echo "assembled from parts"
+          else
+            echo "no source for server pack" >&2; exit 1
+          fi
+          python3 -c "import hashlib;c=open('studio/_pack/server.mjs.gz.b64','rb').read();h=hashlib.sha256(c).hexdigest();print(len(c),h);assert h=='$EXPECT'"
       - name: Unpack core sources
         run: node scripts/unpack-h3-core.mjs
-      - name: Commit unpacked files and fixed pack
+      - name: Commit results
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add studio/_pack/server.mjs.gz.b64 studio/public/app.js studio/prompt-plan.mjs studio/server.mjs
-          if git diff --cached --quiet; then echo "no changes"; else git commit -m "chore: restore server pack integrity and unpack studio core" && git push; fi
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "chore: restore server pack and unpack studio core" && git push; fi

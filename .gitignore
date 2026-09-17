@@ -1,0 +1,17 @@
+.env
+studio/admin-account.json
+studio/relay-secret.json
+studio/jobs/*.mp4
+studio/jobs/*.pipeline.json
+studio/uploads/*
+!studio/uploads/.keep
+!studio/jobs/.keep
+studio/*.log
+__pycache__/
+.venv/
+node_modules/
+studio/node_modules/
+*.bak*
+studio/prompt-plan.mjs.bak*
+logs/
+studio/jobs/_quarantine_short/

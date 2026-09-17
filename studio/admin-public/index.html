@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>口播管理后台</title>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="/admin.css?v=202609171515">
+</head>
+<body class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="/"><i class="ph ph-shield-check"></i><span>口播管理</span></a>
+    <nav>
+      <p class="nav-label">总览</p>
+      <a class="nav-link on" href="#overview"><i class="ph ph-gauge"></i>控制台</a>
+      <p class="nav-label">运行</p>
+      <a class="nav-link" href="#relay"><i class="ph ph-plugs-connected"></i>文字中转站</a>
+      <a class="nav-link" href="#runtime"><i class="ph ph-sliders-horizontal"></i>运行设置</a>
+      <a class="nav-link" href="#features"><i class="ph ph-toggle-right"></i>功能开关</a>
+      <a class="nav-link" href="#queue"><i class="ph ph-queue"></i>单卡队列</a>
+    </nav>
+    <div class="sidebar-note">这是管理网站，不是成片网站。保存后立即作用于成片台。不是 8222 PHP 会员账本。</div>
+  </aside>
+  <div class="app-main">
+    <header class="app-header">
+      <div>
+        <p class="kicker"><i class="ph ph-broadcast"></i> Voice Studio Admin</p>
+        <h1>口播平台管理后台</h1>
+        <p class="sub">这是独立的管理网站。成片网站在 9906，这里不管拍片，只管设置、中转站、开关机和队列。</p>
+      </div>
+      <div class="status-box">
+        <span id="userChip" class="chip"><i class="ph ph-user"></i> 未登录</span>
+        <span id="instanceChip" class="chip"><i class="ri-server-line"></i> 实例</span>
+        <span id="queueChip" class="chip"><i class="ph ph-queue"></i> 队列 0/1</span>
+        <a class="ghost" href="http://127.0.0.1:9906/" target="_blank" rel="noreferrer"><i class="ph ph-film-strip"></i> 打开成片网站</a>
+        <button id="btnLogout" class="ghost"><i class="ph ph-sign-out"></i> 退出</button>
+      </div>
+    </header>
+    <section class="panel" id="overview">
+      <h2><i class="ph ph-gauge"></i> 控制台</h2>
+      <div class="stat-grid">
+        <article><p>成片台</p><strong id="studioOrigin">9906</strong></article>
+        <article><p>revision</p><strong id="revisionValue">-</strong></article>
+        <article><p>活动任务</p><strong id="activeValue">0</strong></article>
+        <article><p>排队</p><strong id="queuedValue">0</strong></article>
+      </div>
+    </section>
+    <section class="panel" id="relay">
+      <h2><i class="ph ph-plugs-connected"></i> 文字大模型中转站</h2>
+      <p class="hint">对照 9891 分镜台 / PHP 模型配置：OpenAI 兼容上游、密钥不回显、同步 /v1/models。Key 只存服务端加密文件，不进 Cookie 或浏览器本地存储。</p>
+      <form id="relayForm" class="settings-grid" autocomplete="off">
+        <label>接口类型
+          <select id="relay_provider">
+            <option value="openai">OpenAI 兼容</option>
+            <option value="gemini">Gemini</option>
+          </select>
+        </label>
+        <label>全局 Base URL（中转地址）
+          <input id="relay_base_url" type="url" placeholder="https://api.example.com/v1" autocomplete="off" spellcheck="false">
+        </label>
+        <label>API Key
+          <input id="relay_api_key" type="password" placeholder="已配置则留空保持不变" autocomplete="new-password">
+        </label>
+        <label>规划模型
+          <select id="relay_selected_model"><option value="">先同步模型列表</option></select>
+        </label>
+        <div class="row span-all">
+          <button class="primary" type="submit" id="btnSaveRelay"><i class="ph ph-floppy-disk"></i> 保存中转配置</button>
+          <button class="ghost" type="button" id="btnSyncRelay"><i class="ph ph-arrows-clockwise"></i> 同步模型</button>
+          <span id="relayNote" class="muted"></span>
+        </div>
+      </form>
+      <div class="table-wrap">
+        <table class="jobs">
+          <thead><tr><th>模型 ID</th></tr></thead>
+          <tbody id="relayModelBody"><tr><td>还没有同步</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" id="runtime">
+      <h2><i class="ph ph-sliders-horizontal"></i> 运行设置</h2>
+      <p class="hint">白名单字段、保存即生效、无效值拒绝。template-v2 不接外部模型。</p>
+      <form id="runtimeForm" class="settings-grid">
+        <label>规划后端 <select name="planner_backend" id="planner_backend"><option value="template-v2">template-v2（本地模板）</option><option value="grok-cli">grok-cli（本地 Grok CLI）</option><option value="openai-relay">openai-relay（文字中转站）</option></select></label>
+        <label>规划模型 <input name="planner_model" id="planner_model" type="text" placeholder="template-v2 留空；grok-cli 可选；openai-relay 必填"></label>
+        <label>temperature <input name="planner_temperature" id="planner_temperature" type="number" min="0" max="2" step="0.1"></label>
+        <label>最大段数 <input name="max_segments" id="max_segments" type="number" min="1" max="12"></label>
+        <label>时长模式
+          <select name="timing_mode" id="timing_mode" title="fixed=预先规划固定每段秒数；auto=AI按内容自动分配">
+            <option value="fixed">预先规划（固定每段秒数）</option>
+            <option value="auto">AI 自动（按内容量，每段≤15秒）</option>
+          </select>
+        </label>
+        <label id="seconds_per_segment_label">每段秒数（仅预先规划生效）
+          <input name="seconds_per_segment" id="seconds_per_segment" type="number" min="0.1" max="15" step="0.1">
+          <span id="seconds_per_segment_hint" class="field-hint" hidden>AI 自动：按台词量分配 4–15 秒，忽略固定每段秒数</span>
+        </label>
+        <label>对白说话人前缀 <input name="dialogue_speaker" id="dialogue_speaker" type="text" maxlength="32" placeholder="主播" title="保留字段；H3 对白标签现为 &lt;d&gt;[Chinese] 台词&lt;/d&gt;，此前缀不写入标签"></label>
+        <label>接力秒数 <input name="handoff_seconds" id="handoff_seconds" type="number" min="0" max="4" step="0.125"></label>
+        <label>宽度 <input name="width" id="width" type="number" min="16" max="1920"></label>
+        <label>高度 <input name="height" id="height" type="number" min="16" max="1920"></label>
+        <label id="chain_seed_label">chain seed
+          <input name="chain_seed" id="chain_seed" type="number" min="1" max="2147483647">
+          <span id="chain_seed_hint" class="field-hint" hidden>每次入队随机生成</span>
+        </label>
+        <label class="check"><input id="chain_seed_random" type="checkbox"> 每次成片随机 seed</label>
+        <label>H3 并发 <input name="h3_max_active_jobs" id="h3_max_active_jobs" type="number" min="1" max="1" readonly></label>
+        <label>排队上限 <input name="h3_max_queued_jobs" id="h3_max_queued_jobs" type="number" min="1" max="32"></label>
+        <label>请求超时 ms <input name="request_timeout_ms" id="request_timeout_ms" type="number" min="1000" max="1800000"></label>
+        <label class="check"><input id="turbo" type="checkbox"> turbo LoRA · 8 步</label>
+        <label class="check"><input id="lock_presenter" type="checkbox"> 锁定人设描述</label>
+        <label class="check"><input id="lock_item" type="checkbox"> 锁定物品描述</label>
+        <label class="check"><input id="lock_prompts" type="checkbox"> 锁定已生成提示词</label>
+        <div class="row span-all"><button class="primary" type="submit" id="btnSaveSettings"><i class="ph ph-floppy-disk"></i> 保存运行设置</button><span id="settingsNote" class="muted"></span></div>
+      </form>
+    </section>
+    <section class="panel" id="features">
+      <h2><i class="ph ph-toggle-right"></i> 功能开关</h2>
+      <p class="hint">关闭后，9906 对应接口直接 403 FEATURE_DISABLED，不静默兜底。</p>
+      <p id="featureNote" class="muted"></p>
+      <div class="table-wrap">
+        <table class="jobs">
+          <thead><tr><th>功能</th><th>标识</th><th>分组</th><th>状态</th><th></th></tr></thead>
+          <tbody id="featureBody"><tr><td colspan="5">加载中</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel" id="queue">
+      <h2><i class="ph ph-queue"></i> 单卡队列</h2>
+      <div class="row">
+        <button id="btnRefresh" class="ghost"><i class="ri-refresh-line"></i> 刷新</button>
+        <button id="btnOn" class="secondary"><i class="ri-play-circle-line"></i> 开机</button>
+        <button id="btnOff"><i class="ri-shut-down-line"></i> 关机</button>
+      </div>
+      <div class="table-wrap">
+        <table class="jobs">
+          <thead><tr><th>session</th><th>阶段</th><th>状态</th><th>队列</th><th>最近动作</th><th></th></tr></thead>
+          <tbody id="jobBody"><tr><td colspan="6">还没有流水线</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="log" id="adminLog"></p>
+  </div>
+  <script src="/admin.js?v=202609171902"></script>
+</body>
+</html>

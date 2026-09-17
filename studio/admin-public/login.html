@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 - 口播管理后台</title>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="/admin.css?v=202609171450">
+</head>
+<body class="login-page">
+  <main class="login-box">
+    <p class="kicker"><i class="ph ph-shield-check"></i> H3 Voice Studio</p>
+    <h1>口播管理后台</h1>
+    <p class="sub">这是独立的管理网站。成片网站在 127.0.0.1:9906。这里管登录、文字中转站、运行设置、功能开关、开机/关机和单卡队列。</p>
+    <form id="loginForm">
+      <label>账号 <input name="username" type="text" required autofocus></label>
+      <label>密码 <input name="password" type="password" required></label>
+      <button type="submit" class="primary"><i class="ph ph-sign-in"></i> 登录</button>
+      <p class="error" id="loginError" hidden></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('loginForm')
+    const errorBox = document.getElementById('loginError')
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault()
+      errorBox.hidden = true
+      const data = Object.fromEntries(new FormData(form).entries())
+      const res = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) })
+      const json = await res.json()
+      if (!res.ok || json.ok === false) {
+        errorBox.hidden = false
+        errorBox.textContent = json.error || '登录失败'
+        return
+      }
+      location.href = '/'
+    })
+  </script>
+</body>
+</html>

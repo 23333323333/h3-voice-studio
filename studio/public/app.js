@@ -1,1 +1,2 @@
-__LOAD_FROM__/home/box/.cursor/projects/workspace/agent-tools/mcp-push-app-js.json
+/* unpack with: node scripts/unpack-h3-core.mjs */
+export {}

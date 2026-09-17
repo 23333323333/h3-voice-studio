@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "provider": "openai",
+  "base_url": "https://tokenflux.dev/v1",
+  "api_key_enc": "8c92f6c2b5ee94f6a735ad57:7f36828569e37cb53214f6249745b1b8:d4c093128ce161c5b027a8a77dc4f7a6c5b3057b408fe9d9f40253c086f3ada8477c76373a241ae7d672af90c1144a6fa0412743c253ed9c32c8db292b59120a566244",
+  "models": [
+    "gemini-3.1-pro-high",
+    "gemini-3.1-pro-low",
+    "gemini-3.6-flash-high",
+    "gemini-3.6-flash-low",
+    "gemini-3.6-flash-medium",
+    "gemini-3.7-flash-tiered",
+    "gemini-3.8-flash-tiered"
+  ],
+  "selected_model": "gemini-3.1-pro-high",
+  "last_sync_at": "2026-09-17T06:46:45.200Z",
+  "last_probe_at": "2026-09-17T06:46:45.200Z",
+  "last_probe_ok": true
+}

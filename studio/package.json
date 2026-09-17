@@ -1,0 +1,10 @@
+{
+  "name": "h3-longvideo-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "start:admin": "node admin-server.mjs",
+    "test": "node --test runtime-queue.test.mjs admin-features.test.mjs relay-settings.test.mjs pipeline-operator.test.mjs media-assets.test.mjs"
+  }
+}

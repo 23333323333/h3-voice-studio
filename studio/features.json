@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "features": {
+    "plan": {
+      "id": "plan",
+      "title": "生成分段",
+      "group": "prompt",
+      "enabled": 1
+    },
+    "dry_run": {
+      "id": "dry_run",
+      "title": "结构预检",
+      "group": "prompt",
+      "enabled": 1
+    },
+    "settings": {
+      "id": "settings",
+      "title": "保存运行设置",
+      "group": "prompt",
+      "enabled": 1
+    },
+    "compose": {
+      "id": "compose",
+      "title": "入队渲染",
+      "group": "render",
+      "enabled": 1
+    },
+    "download": {
+      "id": "download",
+      "title": "下载成片",
+      "group": "render",
+      "enabled": 1
+    },
+    "power_on": {
+      "id": "power_on",
+      "title": "开机",
+      "group": "instance",
+      "enabled": 1
+    },
+    "power_off": {
+      "id": "power_off",
+      "title": "关机",
+      "group": "instance",
+      "enabled": 1
+    }
+  }
+}

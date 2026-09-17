@@ -1,1 +1,16 @@
-@file:///workspace/h3-voice-studio/studio/public/app.js
+const el = (id) => document.getElementById(id)
+
+const state = {
+  assets: [],
+  session: null,
+  pipelineId: null,
+  stages: [],
+  timer: null,
+  current: 'story',
+  settings: null,
+  revision: '',
+  features: {},
+  playerUrl: '',
+  planSeconds: null,
+  busy: Object.create(null),
+}

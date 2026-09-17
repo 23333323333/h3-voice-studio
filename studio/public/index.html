@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>口播成片台</title>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css">
+  <link rel="stylesheet" href="/app.css?v=202609171902">
+</head>
+<body class="app-shell">
+  <aside class="app-sidebar">
+    <a class="brand" href="/"><i class="ph ph-film-strip"></i><span>口播成片台</span></a>
+    <nav>
+      <p class="nav-label">成片</p>
+      <a class="nav-link on" href="#story"><i class="ph ph-pencil-simple-line"></i>构思到成片</a>
+      <a class="nav-link" href="#queue"><i class="ph ph-queue"></i>单卡队列</a>
+    </nav>
+  </aside>
+  <div class="app-main">
+    <header class="app-header">
+      <div>
+        <p class="kicker"><i class="ph ph-flow-arrow"></i> 从构思到成片</p>
+        <h1>口播成片台</h1>
+        <p class="sub">闸门：构思切段、人设物品入池、结构预检、单卡队列、下载后才叫成片。</p>
+      </div>
+      <div class="status-box">
+        <span id="instanceChip" class="chip"><i class="ri-server-line"></i> 未检查</span>
+        <span id="comfyChip" class="chip"><i class="ph ph-cpu"></i> ComfyUI</span>
+        <span id="queueChip" class="chip"><i class="ph ph-queue"></i> 队列 0/1</span>
+        <span id="revisionChip" class="chip"><i class="ph ph-hash"></i> revision</span>
+        <button type="button" id="btnStatus" class="ghost" data-action="status"><i class="ri-refresh-line"></i> 刷新</button>
+      </div>
+    </header>
+    <p id="statusNote" class="flash" hidden></p>
+    <ol class="rail" id="rail"></ol>
+    <main class="layout">
+      <section class="panel" id="story">
+        <h2><i class="ph ph-pencil-simple-line"></i> 1. 构思</h2>
+        <label>口播/故事，一行一段或整段中文
+          <textarea id="brief" rows="8"></textarea>
+        </label>
+        <div class="grid2">
+          <label>人设描述 <input id="presenterDesc" type="text" placeholder="the male presenter in Picture 1"></label>
+          <label>物品描述 <input id="itemDesc" type="text" placeholder="fictional short staff"></label>
+        </div>
+        <label>物品外观（未提供的数值不要写） <input id="itemLook" type="text" placeholder="walnut shaft, brass mount, teal crystal"></label>
+        <div class="row">
+          <button type="button" id="btnPlan" class="primary" data-action="plan"><i class="ph ph-split-vertical"></i> 生成分段</button>
+          <button type="button" id="btnPlanAi" class="secondary" data-action="plan-ai"><i class="ph ph-magic-wand"></i> AI 分析生成分段</button>
+          <button type="button" id="btnDryRun" data-action="dry-run"><i class="ph ph-check-circle"></i> 结构预检</button>
+          <button type="button" id="btnOneClick" class="one-click" data-action="one-click"><i class="ph ph-lightning"></i> 一键成片</button>
+          <span id="planNote" class="muted"></span>
+        </div>
+        <p class="hint plan-hint">连续成片约 1.6s 接力，关键句勿贴段尾，段尾留气口避免叠声。</p>
+      </section>
+      <section class="panel" id="assets">
+        <h2><i class="ph ph-images"></i> 2. 素材</h2>
+        <p class="hint">人设、物品、参考图、音频、视频都从这里加，可以多张人设。H3 出片只把图片送进 GPU；音频/视频会留在素材池并写进任务记录。刷新后要重选。</p>
+        <label class="drop add-media" for="assetFile">
+          <input id="assetFile" type="file" accept="image/*,audio/*,video/*" multiple>
+          <span class="drop-icon" aria-hidden="true"><i class="ph ph-upload-simple"></i></span>
+          <span class="drop-title">添加图片 / 音频 / 视频</span>
+          <span class="drop-hint" id="assetDropHint">点击或拖入图片/音频/视频</span>
+        </label>
+        <div class="asset-list" id="assetList"><p class="muted">还没有素材</p></div>
+        <label>session <input id="session" type="text"></label>
+      </section>
+    </main>
+    <section class="panel" id="prompts">
+      <h2><i class="ph ph-queue"></i> 3. 分段提示词</h2>
+      <p class="hint">Visual performance / Vocal delivery 是英文表演与语气说明（永不念出）；&lt;d&gt;[Chinese] 台词&lt;/d&gt; 才是可念中文，不要写说话人前缀（如 主播：）。</p>
+      <p id="dryNote" class="muted"></p>
+      <div class="grid" id="promptGrid"></div>
+    </section>
+    <section class="panel" id="queue">
+      <h2><i class="ph ph-play-circle"></i> 4. 单卡队列成片</h2>
+      <div class="row">
+        <button type="button" id="btnCompose" class="primary" data-action="compose"><i class="ph ph-flow-arrow"></i> 入队并渲染</button>
+        <button type="button" id="btnStop" data-action="stop"><i class="ri-stop-circle-line"></i> 停止当前/取消排队</button>
+        <button type="button" id="btnDownload" data-action="download"><i class="ri-download-2-line"></i> 下载成片</button>
+      </div>
+      <div class="table-wrap">
+        <table class="jobs">
+          <thead><tr><th>session</th><th>阶段</th><th>状态</th><th>队列</th><th>最近动作</th><th></th></tr></thead>
+          <tbody id="jobBody"><tr><td colspan="6">还没有流水线</td></tr></tbody>
+        </table>
+      </div>
+      <p class="log" id="jobLog"></p>
+      <div class="player-wrap">
+        <video id="player" controls></video>
+        <p id="playerNote" class="muted">还没有成片</p>
+      </div>
+    </section>
+  </div>
+  <script src="/app.js?v=202609171902"></script>
+</body>
+</html>

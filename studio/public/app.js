@@ -1,1 +1,1 @@
-LOADING
+@file:///workspace/h3-voice-studio/studio/public/app.js

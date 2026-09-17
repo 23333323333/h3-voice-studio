@@ -147,7 +147,6 @@ function normalizeBeats(arr, expected) {
     if (!performance) fail('第 ' + (i + 1) + ' 段缺 performance')
     let tone = String(row.tone || '').trim()
     if (!tone) fail('第 ' + (i + 1) + ' 段缺 tone（English emotion label, must enter performance prose）')
-    // Ensure tone lands in performance prose for assemblers that merge fields.
     const performanceWithTone = /tone\s*:/i.test(performance) || performance.toLowerCase().includes(String(tone).toLowerCase())
       ? performance
       : ('tone: ' + tone + '; ' + performance)
